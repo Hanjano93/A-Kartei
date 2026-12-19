@@ -353,6 +353,7 @@ function viewEinstellungen(main) {
           <label>Vorlesungsbeginn<input type="date" data-set="lectureStart" value="${esc(st.lectureStart)}"></label>
         </div>
         <p class="muted">Ab Vorlesungsbeginn zeigt der Tagesplan die 1-Stunden-Variante. Trag das genaue Datum ein, sobald du es kennst.</p>
+        <label class="check"><input type="checkbox" data-set="chemieDurch" ${st.chemieDurch ? 'checked' : ''}> Chemiebuch ist durch: donnerstags Physik, montags Chemie wiederholen (ca. Mitte Februar)</label>
       </section>
       <section class="panel"><h2>Karteikarten</h2>
         <div class="grid2">

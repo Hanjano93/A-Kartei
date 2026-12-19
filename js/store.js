@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS = {
   newPerDay: 15,
   maxIvl: DEFAULTS.maxIvl,
   capBeforeTest: true,
+  chemieDurch: false, // ab dann donnerstags Physik statt Chemie (ca. Mitte Februar)
   learnSteps: DEFAULTS.learnSteps,
   relearnSteps: DEFAULTS.relearnSteps,
   theme: 'dark',

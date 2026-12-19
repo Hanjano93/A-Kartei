@@ -1,6 +1,6 @@
 // Tagesplan nach "Masterplan G2 überarbeitet 2.0" (PDF "Tmsnat 2 überarbeitet 20", gültig ab 21.12.2026),
-// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027" und den Seiten "Mein Lerntag in der Bib",
-// "Meine Tagesübersicht" und dem Widget "Mein Lerntag" (Stand 17.12.2026).
+// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027", dem Widget "Mein Lerntag" (Stand 17.12.2026)
+// und den Seiten "Mein Lerntag in der Bib" und "Meine Tagesübersicht" (Stand 19.12.2026).
 // Wenn sich der Plan ändert, reicht es, diese Datei anzupassen.
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -22,9 +22,9 @@ export const SIMULATIONEN = {
 };
 const MEILENSTEINE = [
   ['2027-01-11', '2027-01-17', 'Offizielle Anmeldefrist auf tms-info.org prüfen und eintragen; prüfen, bis wann der E-Learning-Zugang läuft'],
-  ['2027-01-25', '2027-01-30', 'Bis 30.1.: Biologie bis etwa S. 160, Chemie, Physik und Mathe je bis etwa S. 40'],
+  ['2027-01-25', '2027-01-30', 'Bis 30.1.: Biologie bis etwa S. 160, Chemie bis etwa S. 60, Physik bis etwa S. 30, Mathe bis etwa S. 40'],
   ['2027-02-01', '2027-02-28', 'Anmeldung zum TMSnat (100 €, harte Frist) nicht verpassen'],
-  ['2027-03-08', '2027-03-13', 'Bis 13.3.: alle Lehrbücher durch, Abschlusstests gemacht'],
+  ['2027-03-08', '2027-03-13', 'Bis 13.3.: Chemie, Physik und Mathe durch, Abschlusstests gemacht. Biologie bis ca. 20.3.'],
   ['2027-04-19', '2027-04-19', 'Ab heute: 23 Uhr schlafen, 7 Uhr aufstehen'],
   ['2027-05-01', '2027-05-07', 'Einladung, Ausweis, Testort und Anfahrt prüfen'],
 ];
@@ -37,7 +37,7 @@ const WOCHE = {
   3: { typ: 'mitte', nw: 'Physik', ut: 'Diagramme und Tabellen', b4: 'Mathematik', training: 'Pullups/Dips, HIIT' },
   4: { typ: 'sandwich', nw: 'Chemie', ut: 'Textverständnis im Sandwich', b4: 'Physik-Aufgaben', training: 'Arme, Beine' },
   5: { typ: 'drill', drill: 'Speed-Drill Quant', nw: 'Biologie', ut: 'Med.-nat. Grundverständnis', b4: 'Joker: schwächster Untertest', training: 'Nacken, Sauna' },
-  6: { typ: 'drill', drill: 'Speed-Drill Med.-nat.', nw: 'Biologie', ut: 'wechsel', b4: 'Fehleranalyse der Woche', training: 'L-Sit, Sprints' },
+  6: { typ: 'drill', drill: 'Speed-Drill Diagramme', nw: 'Biologie', ut: 'wechsel', b4: 'Fehleranalyse der Woche', training: 'L-Sit, Sprints' },
 };
 
 const SCHLAF_AB = '2027-04-19';
@@ -46,9 +46,10 @@ const dm = k => `${+k.slice(8, 10)}.${+k.slice(5, 7)}.`;
 const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
 function utDetail(k) {
+  const klein = 'Kleineres Set: 2,5 min pro Aufgabe rechnen und mit dem nächsten Set auffüllen';
   return k < '2027-02-01'
-    ? 'Halbset: 10 Aufgaben in 25 min, Rest der Zeit gründlich auswerten'
-    : 'Volles Set: 20 Aufgaben in 50 min, dann 10 min auswerten';
+    ? `Halbset: 10 Aufgaben in 25 min, Rest der Zeit gründlich auswerten. Quelle: kurze und mittlere E-Learning-Übungen, dann Übungsbuch. ${klein}`
+    : `Volles Set: 20 Aufgaben in 50 min, dann 10 min auswerten. Quelle: originale E-Learning-Übungen, die letzten 2 Sets bleiben Reserve. ${klein}`;
 }
 
 export function planFor(date, settings = {}) {
@@ -113,14 +114,24 @@ export function planFor(date, settings = {}) {
   const ferien = inRange(k, FERIEN[0], FERIEN[1]);
   const endphase = k >= '2027-03-15';
   if (ferien && wd !== 1) w.nw = 'Biologie';
+  // Sobald das Chemiebuch durch ist (ca. Mitte Februar): Donnerstag Physik, Montag Chemie wiederholen
+  const chemieDurch = !!settings.chemieDurch && !ferien;
+  if (chemieDurch && wd === 4) w.nw = 'Physik';
+  if (!chemieDurch && !endphase && k >= '2027-02-08' && (wd === 1 || wd === 4)) {
+    res.hinweise.push('Chemiebuch durch? Dann ist donnerstags ab jetzt Physik. Unter Einstellungen → Lernplan umstellen.');
+  }
   if (w.ut === 'wechsel') {
     const base = new Date(2027, 0, 2, 12).getTime();
     const weeks = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTime() - base) / (7 * 864e5));
     w.ut = WECHSEL[((weeks % 3) + 3) % 3];
   }
   let nwInfo = '';
+  if (wd === 4 && chemieDurch && !endphase) nwInfo = 'Weiter, wo Mittwoch aufgehört hat. Ab 12:55 Karten schreiben';
+  if (wd === 1 && chemieDurch && !endphase) { w.nw = 'Chemie wiederholen'; nwInfo = 'Schwache Kapitel wiederholen, E-Learning-Fragen kreuzen. Ab 12:55 Karten schreiben'; }
   if (endphase) {
     if (wd === 6) { w.nw = 'NW-Teilsimulation'; nwInfo = '40 Fragen in 60 min'; }
+    // Bis ca. 20.3. Di und Fr noch Biologie bis zum Buchende, dann Abschlusstests
+    else if ((wd === 2 || wd === 5) && k <= '2027-03-20') { w.nw = 'Biologie'; nwInfo = 'Buch zu Ende lesen (bis ca. 20.3.), dann Abschlusstests. Ab 11:45 Karten schreiben'; }
     else w.nw = 'Schwächstes NW-Fach';
     if ([2, 3, 4].includes(wd)) w.b4 = 'Schwächste Untertests';
   }
@@ -129,7 +140,7 @@ export function planFor(date, settings = {}) {
   if (wd === 5 && SIMULATIONEN[simVorher]) w.b4 = `Joker: Simulation vom ${dm(simVorher)} auswerten`;
   const kreuzen = k >= '2027-02-01' && [2, 3, 4].includes(wd) && !endphase ? 'Letzte 15 min: NW-Kreuzen auf Zeit (10 in 15 min)' : '';
   const b4Info = w.b4.startsWith('Arithmetik') ? '13:35 Set, 14:00 auswerten, 14:10 Kopfrechnen. Vor jedem Kreuz Einheit und Größenordnung prüfen'
-    : w.b4.startsWith('Joker: schwächster') ? (k < '2027-02-01' ? 'Halbset: 10 in 25 min, dann 25 min auswerten' : 'Volles Set: 20 in 50 min, Auswertung morgen')
+    : w.b4.startsWith('Joker: schwächster') ? 'Quant, Diagramme oder Med.-nat. im Wechsel, nach jeder Simulation neu festlegen. ' + (k < '2027-02-01' ? 'Halbset: 10 in 25 min, dann 25 min auswerten' : 'Volles Set: 20 in 50 min, Auswertung morgen')
     : w.b4.startsWith('Fehleranalyse') ? (k >= '2027-02-01' ? 'Zuerst den Joker von gestern auswerten. ' : '') + 'Fehler nach Ursache zählen, Fokus und Joker für nächste Woche festlegen'
     : kreuzen;
 
