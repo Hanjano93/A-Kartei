@@ -1,4 +1,6 @@
-// Tagesplan nach dem Doc "TMSnat Lernplan bis Mai 2027" (Masterplan G2).
+// Tagesplan nach "Masterplan G2 überarbeitet 2.0" (PDF "Tmsnat 2 überarbeitet 20", gültig ab 21.12.2026),
+// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027" und den Seiten "Mein Lerntag in der Bib",
+// "Meine Tagesübersicht" und dem Widget "Mein Lerntag" (Stand 17.12.2026).
 // Wenn sich der Plan ändert, reicht es, diese Datei anzupassen.
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -16,7 +18,7 @@ export const SIMULATIONEN = {
   '2027-04-03': 'Original-Simulation 2 (E-Learning, Ostersamstag)',
   '2027-04-17': 'Original-Simulation 3 (E-Learning)',
   '2027-04-24': 'Generalprobe mit dem Simulationsbuch (auf Papier)',
-  '2027-05-01': 'Kurze Generalprobe aus Reserve-Sets (2,5 bis 3 h), danach runterfahren',
+  '2027-05-01': 'Kurze Generalprobe aus den Reserve-Sets',
 };
 const MEILENSTEINE = [
   ['2027-01-11', '2027-01-17', 'Offizielle Anmeldefrist auf tms-info.org prüfen und eintragen; prüfen, bis wann der E-Learning-Zugang läuft'],
@@ -38,6 +40,9 @@ const WOCHE = {
   6: { typ: 'drill', drill: 'Speed-Drill Med.-nat.', nw: 'Biologie', ut: 'wechsel', b4: 'Fehleranalyse der Woche', training: 'L-Sit, Sprints' },
 };
 
+const SCHLAF_AB = '2027-04-19';
+const dm = k => `${+k.slice(8, 10)}.${+k.slice(5, 7)}.`;
+
 const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
 function utDetail(k) {
@@ -54,6 +59,8 @@ export function planFor(date, settings = {}) {
   const res = { key: k, tag: TAGE[wd], titel: '', blocks: [], hinweise: [], training: '' };
 
   for (const [a, b, t] of MEILENSTEINE) if (inRange(k, a, b)) res.hinweise.push(t);
+  if (k < FERIEN[0]) res.hinweise.push('Der Masterplan G2 überarbeitet 2.0 gilt ab Montag, 21.12.');
+  if (k > SCHLAF_AB && k < '2027-05-03') res.hinweise.push('Schlaf: 23 Uhr ins Bett, 7 Uhr aufstehen.');
 
   if (k === test) { res.titel = 'TMSnat – heute ist Testtag. Viel Erfolg!'; return res; }
   if (k > test) { res.titel = 'Test geschafft. Jetzt das Ergebnis abwarten.'; return res; }
@@ -63,22 +70,28 @@ export function planFor(date, settings = {}) {
     const kurz = k === '2027-05-01';
     res.titel = 'Simulationstag';
     res.blocks = kurz
-      ? [{ von: '10:00', bis: '13:00', was: SIMULATIONEN[k], info: 'Danach bewusst runterfahren' }]
-      : [{ von: '09:00', bis: '15:00', was: SIMULATIONEN[k], info: 'Wie der echte Test: 5 h Testzeit plus 1 h Mittagspause. Danach Ergebnis eintragen und den Joker auf den schwächsten Untertest legen' }];
+      ? [{ von: '', bis: '', was: SIMULATIONEN[k], info: 'Ca. 2,5 bis 3 h aus den Reserve-Sets, zu Hause. Danach Tapering' }]
+      : [{ von: '09:00', bis: '15:00', was: SIMULATIONEN[k], info: 'Zu Hause wie am Testtag. Die Auswertung kommt in den Joker-Block der Folgewoche' }];
     res.hinweise.push('Simulationen ersetzen alle Blöcke. Ergebnis unter Statistik notieren.');
     return res;
   }
 
   if (tapering) {
     res.titel = 'Letzte Tage vor dem Test';
-    res.blocks = [{ von: '', bis: '', was: '20 bis 30 min locker', info: 'Ein paar Karten, kein neuer Stoff' }];
-    res.hinweise.push('Viel Schlaf, kein schweres Training 2 Tage vor dem Test.');
+    res.blocks = [
+      { von: '', bis: '', was: 'Locker üben, 20 bis 30 min', info: 'Fakten, Reserve-Aufgaben, fällige Karten' },
+      { von: '', bis: '', was: 'Viel Schlaf', info: '23 Uhr bis 7 Uhr' },
+    ];
+    res.hinweise.push('Kein schweres Training 2 Tage vor dem Test.');
     return res;
   }
 
   if (wd === 0) {
     res.titel = 'Sonntag ist frei';
-    res.blocks = [{ von: '', bis: '', was: 'Frei', info: 'Optional 10 bis 30 min Karten und Wochenrückblick' }];
+    res.blocks = [
+      { von: '', bis: '', was: 'Karteikarten, ca. 10 min', info: 'Kurz zu Hause, damit sich Montag nichts stapelt', karten: true },
+      { von: '', bis: '', was: 'Wochenrückblick', info: 'Optional, 30 min: Tageszettel der Woche überfliegen' },
+    ];
     res.training = 'Dehnen, Sauna';
     return res;
   }
@@ -87,7 +100,7 @@ export function planFor(date, settings = {}) {
     res.titel = 'Vorlesungszeit: 1 Stunde TMSnat';
     res.blocks = [
       { von: '', bis: '', was: 'Fakten einprägen', info: '6 min' },
-      { von: '', bis: '', was: 'Untertest', info: '40 min, in einer Lücke im Stundenplan' },
+      { von: '', bis: '', was: 'Untertest', info: '16 Aufgaben in 40 min, in einer Lücke im Stundenplan' },
       { von: '', bis: '', was: 'Fakten abfragen', info: '7 min' },
       { von: '', bis: '', was: 'Fehlerheft', info: '7 min' },
       { von: '', bis: '', was: 'Karteikarten', info: 'Fällige Karten, z. B. abends', karten: true },
@@ -109,18 +122,25 @@ export function planFor(date, settings = {}) {
   if (endphase) {
     if (wd === 6) { w.nw = 'NW-Teilsimulation'; nwInfo = '40 Fragen in 60 min'; }
     else w.nw = 'Schwächstes NW-Fach';
-    if (![1, 6].includes(wd)) w.b4 = 'Schwächste Untertests';
+    if ([2, 3, 4].includes(wd)) w.b4 = 'Schwächste Untertests';
   }
-  const kreuzen = k >= '2027-02-01' && [2, 3, 4].includes(wd) ? ' · letzte 15 min: NW-Kreuzen auf Zeit (10 in 15 min)' : '';
+  // Freitag nach einem Simulations-Samstag: Joker = Simulation auswerten
+  const simVorher = ymd(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 6, 12));
+  if (wd === 5 && SIMULATIONEN[simVorher]) w.b4 = `Joker: Simulation vom ${dm(simVorher)} auswerten`;
+  const kreuzen = k >= '2027-02-01' && [2, 3, 4].includes(wd) && !endphase ? 'Letzte 15 min: NW-Kreuzen auf Zeit (10 in 15 min)' : '';
+  const b4Info = w.b4.startsWith('Arithmetik') ? '13:35 Set, 14:00 auswerten, 14:10 Kopfrechnen. Vor jedem Kreuz Einheit und Größenordnung prüfen'
+    : w.b4.startsWith('Joker: schwächster') ? (k < '2027-02-01' ? 'Halbset: 10 in 25 min, dann 25 min auswerten' : 'Volles Set: 20 in 50 min, Auswertung morgen')
+    : w.b4.startsWith('Fehleranalyse') ? (k >= '2027-02-01' ? 'Zuerst den Joker von gestern auswerten. ' : '') + 'Fehler nach Ursache zählen, Fokus und Joker für nächste Woche festlegen'
+    : kreuzen;
 
   res.titel = FEIERTAGE[k] ? `${FEIERTAGE[k]}: voller Plan zu Hause` : (ferien ? 'Ferien: voller Plan' : 'Lerntag');
   res.training = w.training;
   const B = (von, bis, was, info = '', extra = {}) => ({ von, bis, was, info, ...extra });
-  const karten = B('13:05', '13:25', 'Karteikarten + 3 alte Fehler', 'Fällige Karten wiederholen', { karten: true });
+  const karten = B('13:05', '13:25', 'Karteikarten + 3 alte Fehler', 'Fällige Karten, ab 13:20 drei alte Fehler neu lösen', { karten: true });
   const ende = [
     karten,
     B('13:25', '13:35', 'Pause mit Snack'),
-    B('13:35', '14:25', `Block 4: ${w.b4}`, (w.b4.startsWith('Arithmetik') ? 'Kontrollschritt: Einheit und Größenordnung prüfen' : '') + kreuzen),
+    B('13:35', '14:25', `Block 4: ${w.b4}`, b4Info),
     B('14:25', '14:35', 'Tageszettel'),
   ];
 
@@ -138,7 +158,7 @@ export function planFor(date, settings = {}) {
   } else if (w.typ === 'mitte') {
     res.blocks = [
       B('10:20', '10:30', 'Start-Ritual'),
-      B('10:30', '10:36', 'Fakten einprägen', '6 min'),
+      B('10:30', '10:40', 'Fakten einprägen', '6 min, dann Buch weg und NW aufschlagen'),
       B('10:40', '11:45', w.nw, (nwInfo || 'Störphase, ab 11:35 Karten schreiben')),
       B('11:45', '11:55', 'Fakten abfragen und auswerten'),
       B('11:55', '12:05', 'Pause'),

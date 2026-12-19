@@ -8,7 +8,7 @@ Karteikarten-App für die TMSnat-Vorbereitung. Läuft als installierbare Web-App
 - Jede Karte kommt vor dem Testtag noch einmal dran
 - Karten mit Formeln (KaTeX, Chemie über mhchem), Fotos und Bildern mit abgedeckten Stellen
 - Fehlerheft mit Ursache, täglich 3 alte Fehler, Wochenauswertung
-- Tagesplan nach dem Masterplan G2, Countdown bis zum Test
+- Tagesplan nach dem Masterplan G2 überarbeitet 2.0, Countdown bis zum Test
 - Statistik pro Fach, Prognose, Simulationsergebnisse
 - Import aus Text (z. B. von Claude erstellte Karten), Backup als JSON
 
