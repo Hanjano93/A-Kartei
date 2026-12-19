@@ -24,7 +24,7 @@ const MEILENSTEINE = [
   ['2027-01-11', '2027-01-17', 'Offizielle Anmeldefrist auf tms-info.org prüfen und eintragen; prüfen, bis wann der E-Learning-Zugang läuft'],
   ['2027-01-25', '2027-01-30', 'Bis 30.1.: Biologie bis etwa S. 160, Chemie bis etwa S. 60, Physik bis etwa S. 30, Mathe bis etwa S. 40'],
   ['2027-02-01', '2027-02-28', 'Anmeldung zum TMSnat (100 €, harte Frist) nicht verpassen'],
-  ['2027-03-08', '2027-03-13', 'Bis 13.3.: Chemie, Physik und Mathe durch, Abschlusstests gemacht. Biologie bis ca. 20.3.'],
+  ['2027-03-08', '2027-03-13', 'Bis 13.3.: Chemie, Physik und Mathe durch, Biologie bis etwa S. 300 (fertig bis ca. 20.3., dann Abschlusstests)'],
   ['2027-04-19', '2027-04-19', 'Ab heute: 23 Uhr schlafen, 7 Uhr aufstehen'],
   ['2027-05-01', '2027-05-07', 'Einladung, Ausweis, Testort und Anfahrt prüfen'],
 ];
