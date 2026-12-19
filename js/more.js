@@ -372,7 +372,7 @@ function viewEinstellungen(main) {
           <button class="btn ghost" type="submit">Zugangsdaten speichern</button></form></details>
       </section>
       <section class="panel"><h2>Karten importieren</h2>
-        <p class="muted">Eine Karte pro Zeile: <code>Frage | Antwort</code>, <code>Kapitel | Frage | Antwort</code> oder <code>Fach | Kapitel | Frage | Antwort</code>. Zeilenumbruch in einer Karte: <code>\\n</code>. JSON geht auch. So kann Claude dir Karten vorbereiten.</p>
+        <p class="muted">Eine Karte pro Zeile: <code>Frage | Antwort</code>, <code>Kapitel | Frage | Antwort</code> oder <code>Fach | Kapitel | Frage | Antwort</code>. Zeilenumbruch in einer Karte: <code>\\n</code>. JSON geht auch. Bequemer geht es unter <a class="link" href="#neu/claude">Neu → Mit Claude</a>.</p>
         <div class="grid2"><label>Fach (Standard)<select id="ifach">${FAECHER.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></label>
           <label>Kapitel (Standard)<input id="ikap" placeholder="optional"></label></div>
         <textarea id="itext" rows="5" placeholder="Was ist ATP? | Energieträger der Zelle"></textarea>
@@ -442,9 +442,10 @@ function viewEinstellungen(main) {
       if (reg) { await reg.update(); toast(reg.installing || reg.waiting ? 'Update wird geladen …' : 'Du hast die neueste Version'); } else toast('Kein Update-Dienst aktiv');
     }
     else if (a === 'wipe') {
-      if (await ask('Wirklich alles auf diesem Gerät löschen?', 'Karten, Fehler, Fotos und Lernstand auf diesem Gerät. Was schon synchronisiert ist, bleibt online erhalten.', 'Alles löschen', true)) {
+      if (await ask('Wirklich alles auf diesem Gerät löschen?', 'Karten, Fehler, Fotos, Lernstand und ein gespeicherter API-Schlüssel auf diesem Gerät. Was schon synchronisiert ist, bleibt online erhalten.', 'Alles löschen', true)) {
         for (const s2 of ['cards', 'reviews', 'errors', 'images', 'meta']) await db.clear(s2);
         localStorage.removeItem('a-kartei-errtoday');
+        localStorage.removeItem('a-kartei-claude'); // API-Schlüssel für „Mit Claude“
         await load(); toast('Gelöscht'); go('heute');
       }
     }

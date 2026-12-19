@@ -1,5 +1,5 @@
 // Automatisch erzeugt von tools/build-sw.mjs – nicht von Hand ändern.
-const CACHE = 'a-kartei-e0ad39f4f5';
+const CACHE = 'a-kartei-ea4ecadaf7';
 const ASSETS = [
  "./",
  "./config.js",
@@ -14,6 +14,7 @@ const ASSETS = [
  "./index.html",
  "./js/app.js",
  "./js/cards.js",
+ "./js/claude.js",
  "./js/db.js",
  "./js/more.js",
  "./js/plan.js",
@@ -23,6 +24,7 @@ const ASSETS = [
  "./js/sync.js",
  "./js/ui.js",
  "./manifest.webmanifest",
+ "./vendor/anthropic-sdk.mjs",
  "./vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
  "./vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
  "./vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",

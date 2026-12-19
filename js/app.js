@@ -9,7 +9,7 @@ import * as db from './db.js';
 import { views as cardViews } from './cards.js';
 import { views as moreViews, errorsToday } from './more.js';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 const views = { heute: viewHeute, lernen: viewLernen, ...cardViews, ...moreViews };
 const NAV = [

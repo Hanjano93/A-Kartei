@@ -10,7 +10,8 @@ Karteikarten-App für die TMSnat-Vorbereitung. Läuft als installierbare Web-App
 - Fehlerheft mit Ursache, täglich 3 alte Fehler, Wochenauswertung
 - Tagesplan nach dem Masterplan G2 überarbeitet 2.0, Countdown bis zum Test
 - Statistik pro Fach, Prognose, Simulationsergebnisse
-- Import aus Text (z. B. von Claude erstellte Karten), Backup als JSON
+- Karten mit Claude erstellen (Thema, Fotos, PDF): über die Claude-App oder direkt mit eigenem API-Schlüssel
+- Import aus Text, Backup als JSON
 
 ## Aufbau
 
@@ -20,6 +21,8 @@ Karteikarten-App für die TMSnat-Vorbereitung. Läuft als installierbare Web-App
 | `js/app.js` | Router, Heute-Seite, Lernmodus |
 | `js/cards.js` | Karten anlegen und bearbeiten, Liste, Bilder abdecken |
 | `js/more.js` | Fehlerheft, Statistik, Einstellungen, Import/Export |
+| `js/claude.js` | Karten mit Claude erstellen (Auftrag, API-Aufruf, Antwort lesen, prüfen) |
+| `vendor/anthropic-sdk.mjs` | Offizielles Anthropic-SDK (`@anthropic-ai/sdk` 1.23.0, Apache-2.0), für den Browser gebündelt |
 | `js/srs.js` | Wiederholungs-Algorithmus |
 | `js/plan.js` | Tagesplan (hier anpassen, wenn sich der Lernplan ändert) |
 | `js/store.js`, `js/db.js` | Daten im Speicher und in IndexedDB |

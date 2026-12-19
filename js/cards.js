@@ -10,49 +10,15 @@ let draft = null; // Vorlage, z. B. aus dem Fehlerheft
 export function setDraft(d) { draft = d; }
 
 const LAST = 'a-kartei-last';
-const last = () => { try { return JSON.parse(localStorage.getItem(LAST) || '{}'); } catch { return {}; } };
-const remember = (subject, chapter) => {
+export const last = () => { try { return JSON.parse(localStorage.getItem(LAST) || '{}'); } catch { return {}; } };
+export const remember = (subject, chapter) => {
   const l = last(); l.subject = subject; l.ch = l.ch || {}; l.ch[subject] = chapter;
   localStorage.setItem(LAST, JSON.stringify(l));
 };
 
-const TOOLS = [
-  ['Formel', '$', '$', 'Formel, z. B. $E = mc^2$'],
-  ['Chemie', '$\\ce{', '}$', 'Chemische Formel, z. B. $\\ce{H2SO4}$'],
-  ['x²', '^{', '}', 'Hochgestellt (in einer Formel)'],
-  ['x₂', '_{', '}', 'Tiefgestellt (in einer Formel)'],
-  ['Bruch', '$\\frac{', '}{}$', 'Bruch'],
-  ['→', '→', '', 'Pfeil'],
-  ['⇌', '⇌', '', 'Gleichgewichtspfeil'],
-  ['Fett', '**', '**', 'Fett'],
-  ['Liste', '\n- ', '', 'Aufzählung'],
-];
-
-function fachChips(sel, name = 'subject') {
+export function fachChips(sel, name = 'subject') {
   return `<div class="chips pick" role="radiogroup" aria-label="Fach">${FAECHER.map(f => `
     <label class="chip s-${f.id}"><input type="radio" name="${name}" value="${f.id}" ${f.id === sel ? 'checked' : ''}><span>${esc(f.name)}</span></label>`).join('')}</div>`;
-}
-
-function toolbar() {
-  return `<div class="toolbar" role="toolbar" aria-label="Formatierung">${TOOLS.map((t, i) => `<button type="button" data-tool="${i}" title="${esc(t[3])}">${esc(t[0])}</button>`).join('')}
-    <button type="button" data-act="help" title="Hilfe zu Formeln">?</button></div>
-    <div class="helpbox" hidden>
-      <p><code>$\\ce{H2SO4}$</code> → ${rich('$\\ce{H2SO4}$')} &nbsp; <code>$\\ce{2H2 + O2 -> 2H2O}$</code> → ${rich('$\\ce{2H2 + O2 -> 2H2O}$')}</p>
-      <p><code>$E = mc^2$</code> → ${rich('$E = mc^2$')} &nbsp; <code>$\\frac{m}{V}$</code> → ${rich('$\\frac{m}{V}$')} &nbsp; <code>$\\sqrt{x}$</code> → ${rich('$\\sqrt{x}$')}</p>
-      <p><code>$\\Delta G$</code> → ${rich('$\\Delta G$')} &nbsp; <code>$\\alpha, \\beta, \\lambda$</code> → ${rich('$\\alpha, \\beta, \\lambda$')} &nbsp; <code>$10^{-3}$</code> → ${rich('$10^{-3}$')}</p>
-      <p><code>**fett**</code> → <b>fett</b>, Zeilen mit <code>- </code> werden zur Liste.</p>
-    </div>`;
-}
-
-function insertTool(ta, i) {
-  const [, a, b] = TOOLS[i];
-  const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? s;
-  const sel = ta.value.slice(s, e);
-  ta.value = ta.value.slice(0, s) + a + sel + b + ta.value.slice(e);
-  const pos = s + a.length + sel.length;
-  ta.focus();
-  ta.setSelectionRange(pos, pos);
-  ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 function imgSlot(side, id) {
@@ -73,9 +39,18 @@ function srsInfo(c) {
     <div><dt>Vergessen</dt><dd>${s.lapses}×</dd></div><div><dt>Leichtigkeit</dt><dd>${Math.round(s.ease * 100)} %</dd></div></dl>`;
 }
 
+// Reiter oben auf „Neu“: Text, Bild abdecken, Mit Claude
+export function segTabs(on) {
+  const tabs = [['text', '#neu', 'Text'], ['bild', '#neu/bild', 'Bild abdecken'], ['claude', '#neu/claude', 'Mit Claude']];
+  return `<div class="seg seg3" role="tablist">${tabs.map(([k, href, label]) => k === on
+    ? `<a class="on" role="tab" aria-selected="true">${label}</a>`
+    : `<a href="${href}" role="tab">${label}</a>`).join('')}</div>`;
+}
+
 // ---------- Neu / Bearbeiten (Text) ----------
-function viewNeu(main, mode) {
+async function viewNeu(main, mode) {
   if (mode === 'bild') return occEditor(main, null);
+  if (mode === 'claude') return (await import('./claude.js')).claudeView(main);
   return cardForm(main, null);
 }
 
@@ -95,15 +70,14 @@ function cardForm(main, card, from) {
     const today = createdToday();
     main.innerHTML = `
       <div class="pagehead">${edit ? `<a class="iconbtn" href="${from === 'lernen' ? '#lernen' : '#karten'}" aria-label="Zurück">${ICON.back}</a>` : ''}<h1>${edit ? 'Karte bearbeiten' : 'Neue Karte'}</h1></div>
-      ${edit ? '' : `<div class="seg" role="tablist"><a class="on" role="tab" aria-selected="true">Text</a><a href="#neu/bild" role="tab">Bild abdecken</a></div>`}
+      ${edit ? '' : segTabs('text')}
       <form id="cf" class="form" autocomplete="off">
         ${fachChips(f.subject)}
         <label>Kapitel<input id="chapter" list="chlist" value="${esc(f.chapter)}" placeholder="z. B. 3.2 Zellatmung"></label>
         <datalist id="chlist">${chapters(f.subject).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-        ${toolbar()}
         <label>Vorderseite (Frage)<textarea id="front" rows="3" placeholder="Was ist …?">${esc(f.front)}</textarea></label>
         ${imgSlot('front', f.imgFront)}
-        <label>Rückseite (Antwort)<textarea id="back" rows="4" placeholder="Antwort, gern mit Formeln">${esc(f.back)}</textarea></label>
+        <label>Rückseite (Antwort)<textarea id="back" rows="4" placeholder="Antwort">${esc(f.back)}</textarea></label>
         ${imgSlot('back', f.imgBack)}
         ${edit ? '' : '<label class="check"><input type="checkbox" id="reverse"> Auch umgekehrt abfragen (Antwort → Frage)</label>'}
         <div class="preview"><h3>Vorschau</h3><div class="pcard"><div class="face" id="pvf"></div><hr><div class="face" id="pvb"></div></div></div>
@@ -122,7 +96,6 @@ function cardForm(main, card, from) {
     hydrateImages(main);
   };
 
-  let lastTa = null;
   const preview = () => {
     const front = $('#front')?.value ?? '', back = $('#back')?.value ?? '';
     const fake = { type: 'basic', front, back, imgFront: f.imgFront, imgBack: f.imgBack };
@@ -160,12 +133,10 @@ function cardForm(main, card, from) {
   }
 
   async function onClick(e) {
-    const t = e.target.closest('[data-tool],[data-act]');
+    const t = e.target.closest('[data-act]');
     if (!t) return;
-    if (t.dataset.tool) { insertTool(lastTa || $('#front'), +t.dataset.tool); return; }
     const a = t.dataset.act;
-    if (a === 'help') { const h = $('.helpbox'); h.hidden = !h.hidden; }
-    else if (a === 'rmimg') { sync(); f[t.dataset.side === 'front' ? 'imgFront' : 'imgBack'] = null; draw(); }
+    if (a === 'rmimg') { sync(); f[t.dataset.side === 'front' ? 'imgFront' : 'imgBack'] = null; draw(); }
     else if (a === 'suspend') { card.suspended = !card.suspended; await saveCard(card); toast(card.suspended ? 'Pausiert' : 'Fortgesetzt'); draw(); }
     else if (a === 'reset') {
       if (await ask('Fortschritt zurücksetzen?', 'Die Karte gilt danach wieder als neu.', 'Zurücksetzen', true)) { card.srs = newSrs(); await saveCard(card); toast('Zurückgesetzt'); draw(); }
@@ -197,14 +168,12 @@ function cardForm(main, card, from) {
   main.addEventListener('click', onClick);
   main.addEventListener('change', onChangeEv);
   const onInput = e => { if (e.target.matches('#front,#back')) preview(); };
-  const onFocus = e => { if (e.target.matches('textarea')) lastTa = e.target; };
   main.addEventListener('input', onInput);
-  main.addEventListener('focusin', onFocus);
   return {
     refresh: () => {},
     leave: () => {
       main.removeEventListener('submit', onSubmit); main.removeEventListener('click', onClick);
-      main.removeEventListener('change', onChangeEv); main.removeEventListener('input', onInput); main.removeEventListener('focusin', onFocus);
+      main.removeEventListener('change', onChangeEv); main.removeEventListener('input', onInput);
     },
   };
 }
@@ -235,7 +204,7 @@ function occEditor(main, groupId, from) {
   const draw = () => {
     main.innerHTML = `
       <div class="pagehead">${groupId ? `<a class="iconbtn" href="${from === 'lernen' ? '#lernen' : '#karten'}" aria-label="Zurück">${ICON.back}</a>` : ''}<h1>${groupId ? 'Bild-Karten bearbeiten' : 'Neue Karte'}</h1></div>
-      ${groupId ? '' : `<div class="seg" role="tablist"><a href="#neu" role="tab">Text</a><a class="on" role="tab" aria-selected="true">Bild abdecken</a></div>`}
+      ${groupId ? '' : segTabs('bild')}
       <form id="of" class="form" autocomplete="off">
         ${fachChips(o.subject)}
         <label>Kapitel<input id="chapter" list="chlist" value="${esc(o.chapter)}" placeholder="z. B. 2.1 Zellaufbau"></label>

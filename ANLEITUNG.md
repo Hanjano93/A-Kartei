@@ -56,15 +56,37 @@ einen Wecker für **13:05** (Mo bis Sa, Karteikarten laut Plan) und optional ein
 
 ## Karten von Claude erstellen lassen
 
-In einem Chat mit Claude zum Beispiel schreiben:
+In der App auf **Neu → Mit Claude**. Fach und Kapitel wählen, dann ins Feld schreiben, worum es gehen soll
+(Thema, Stichpunkte oder Text aus dem Buch). Dazu kannst du **Fotos** (z. B. Buchseiten) und **PDFs** anhängen.
+Word-Dateien vorher als PDF speichern. Dann die Anzahl wählen (5 bis 20).
 
-> Erstelle mir Karteikarten zu Kapitel „3.2 Zellatmung“ aus meinem TMSnat-Biologiebuch.
-> Maximal 5 Karten, nur prüfungsrelevante Fakten. Format: eine Karte pro Zeile,
-> `Bio | 3.2 Zellatmung | Frage | Antwort`. Formeln in `$...$`, Chemie als `$\ce{...}$`.
+Claude bekommt dabei feste Regeln mit: TMSnat-Niveau, ein Fakt pro Karte, kurze Antworten, Formeln mit Einheiten,
+nur Inhalte aus deinem Material, nichts erfinden, keine Karten, die du schon hast.
 
-Die Zeilen kopieren und in der App unter Einstellungen → „Karten importieren“ einfügen.
-Ehrlicher Hinweis: Karten, die du selbst formulierst, behältst du meistens besser. Nutze den Import
-für Fleißarbeit wie Listen und Formeln, nicht als Ersatz fürs eigene Durcharbeiten.
+**Weg 1: über deine Claude-App (kostenlos mit deinem Abo)**
+
+1. Auf „An Claude senden“ tippen und im Teilen-Menü **Claude** wählen. Fotos und PDFs gehen mit.
+   Der Auftrag liegt außerdem in der Zwischenablage. Fehlt er in Claude, einfach einfügen.
+2. In Claude abschicken. Die Karten kommen als Codeblock. Dort auf „Kopieren“ tippen.
+3. Zurück in die A-Kartei, ins Feld „Antwort von Claude hier einfügen“ einfügen, „Karten übernehmen“.
+
+**Weg 2: direkt in der App (API-Schlüssel, kostet extra)**
+
+Unten auf der Seite „Direkt in der App erstellen“ öffnen und einen API-Schlüssel eintragen. Den Schlüssel
+bekommst du in der Claude Console (platform.claude.com) unter „API Keys“. Dort brauchst du Guthaben.
+Die API wird **getrennt von deinem Claude-Abo** abgerechnet. Ein Durchgang kostet mit Opus 5.5 meist ein paar Cent
+bis etwa 30 Cent, große PDFs mehr. Sonnet 5.5 ist etwa halb so teuer. Die App zeigt nach jedem Durchgang die
+ungefähren Kosten an. Setz dir in der Console ein monatliches Ausgabenlimit.
+Max- und Team-Abos enthalten ein monatliches API-Guthaben, Pro nicht.
+Der Schlüssel bleibt nur auf dem Gerät, auf dem du ihn einträgst: Er wird nicht synchronisiert und steht nicht im Backup.
+
+**Bei beiden Wegen:** Du siehst zuerst eine Liste mit Vorschlägen. Abhaken, was du behalten willst, mit dem Stift
+ändern, dann speichern. Karten, die du schon hast, sind markiert und nicht ausgewählt.
+
+Ehrlicher Hinweis: Claude kann sich irren, also jede Karte kurz prüfen. Und Karten, die du selbst formulierst, behältst
+du meistens besser. Nutze Claude für Fleißarbeit wie Listen, Formeln und Buchseiten, nicht als Ersatz fürs eigene Durcharbeiten.
+
+Der alte Weg geht weiterhin: Zeilen im Format `Frage | Antwort` unter Einstellungen → „Karten importieren“ einfügen.
 
 ## Gut zu wissen
 

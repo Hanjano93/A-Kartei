@@ -26,16 +26,15 @@ function mathPart(tex, display) {
   return `<code>${esc(tex)}</code>`;
 }
 
+// Formeln erst durch Platzhalter ersetzen, damit Listen und **fett** auch um Formeln herum funktionieren
 export function rich(src) {
   src = String(src ?? '');
-  const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
-  let out = '', last = 0, m;
-  while ((m = re.exec(src))) {
-    out += textPart(src.slice(last, m.index));
-    out += m[1] !== undefined ? mathPart(m[1], true) : mathPart(m[2], false);
-    last = re.lastIndex;
-  }
-  return out + textPart(src.slice(last));
+  const math = [];
+  const text = src.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, block, inline) => {
+    math.push(block !== undefined ? mathPart(block, true) : mathPart(inline, false));
+    return `\u0001${math.length - 1}\u0002`;
+  });
+  return textPart(text).replace(/\u0001(\d+)\u0002/g, (m, n) => math[+n]);
 }
 
 // Reiner Text ohne Formatierung, z. B. für Listen
