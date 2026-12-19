@@ -1,5 +1,5 @@
 // Automatisch erzeugt von tools/build-sw.mjs – nicht von Hand ändern.
-const CACHE = 'a-kartei-338bd156af';
+const CACHE = 'a-kartei-a5f5ef5888';
 const ASSETS = [
  "./",
  "./config.js",

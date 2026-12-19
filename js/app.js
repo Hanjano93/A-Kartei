@@ -5,6 +5,7 @@ import { planFor, currentBlock } from './plan.js';
 import { rich } from './render.js';
 import { $, $$, esc, toast, ICON, BRAIN, plural, fmtTime } from './ui.js';
 import * as sync from './sync.js';
+import * as db from './db.js';
 import { views as cardViews } from './cards.js';
 import { views as moreViews, errorsToday } from './more.js';
 
@@ -155,6 +156,7 @@ function viewHeute(main) {
           <time>${esc(b.von)}${b.bis ? '–' + esc(b.bis) : ''}</time><div><b>${esc(b.was)}</b>${b.info ? `<small>${esc(b.info)}</small>` : ''}</div></li>`).join('')}</ol>
         ${plan.training ? `<p class="muted train">Training: ${esc(plan.training)}</p>` : ''}
       </section>
+      ${db.volatile ? '<p class="hint">Vorschau-Modus: Dieser Browser erlaubt hier keinen Speicher. Alles, was du anlegst, ist nach dem Neuladen weg.</p>' : ''}
       ${syncHint()}`;
   };
   draw();

@@ -4,10 +4,16 @@ const VERSION = 1;
 export const SYNC_STORES = ['cards', 'reviews', 'errors', 'images'];
 
 let dbp;
+// Falls der Browser keinen Speicher erlaubt (z. B. Vorschau in einem gesperrten Rahmen), läuft die App nur im Arbeitsspeicher.
+export let volatile = false;
+const mem = {};
+const memStore = name => (mem[name] ??= new Map());
+
 function open() {
   if (dbp) return dbp;
   dbp = new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, VERSION);
+    let r;
+    try { r = indexedDB.open(DB_NAME, VERSION); } catch (e) { rej(e); return; }
     r.onupgradeneeded = () => {
       const db = r.result;
       for (const s of SYNC_STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
@@ -19,8 +25,31 @@ function open() {
   return dbp;
 }
 
-function run(store, mode, fn) {
-  return open().then(db => new Promise((res, rej) => {
+async function ready() {
+  if (volatile) return null;
+  try { return await open(); } catch { volatile = true; return null; }
+}
+
+function memRun(store, fn) {
+  const m = memStore(store);
+  const key = store === 'meta' ? 'key' : 'id';
+  const clone = v => (v === undefined ? v : structuredClone(v));
+  const fake = {
+    get: id => ({ result: clone(m.get(id)) }),
+    getAll: () => ({ result: [...m.values()].map(clone) }),
+    put: o => { m.set(o[key], clone(o)); return { result: o[key] }; },
+    delete: id => { m.delete(id); return {}; },
+    clear: () => { m.clear(); return {}; },
+  };
+  const r = fn(fake);
+  return Promise.resolve(r ? r.result : undefined);
+}
+
+async function run(store, mode, fn) {
+  const db0 = await ready();
+  if (!db0) return memRun(store, fn);
+  return new Promise((res, rej) => {
+    const db = db0;
     const t = db.transaction(store, mode);
     const s = t.objectStore(store);
     let out;
@@ -29,7 +58,7 @@ function run(store, mode, fn) {
     t.oncomplete = () => res(out);
     t.onerror = () => rej(t.error);
     t.onabort = () => rej(t.error);
-  }));
+  });
 }
 
 export const get = (store, id) => run(store, 'readonly', s => s.get(id));
@@ -38,16 +67,18 @@ export const put = (store, obj) => run(store, 'readwrite', s => s.put(obj));
 export const del = (store, id) => run(store, 'readwrite', s => s.delete(id));
 export const clear = store => run(store, 'readwrite', s => s.clear());
 
-export function putMany(store, objs) {
-  if (!objs.length) return Promise.resolve();
-  return open().then(db => new Promise((res, rej) => {
+export async function putMany(store, objs) {
+  if (!objs.length) return;
+  const db = await ready();
+  if (!db) { for (const o of objs) await memRun(store, s => s.put(o)); return; }
+  return new Promise((res, rej) => {
     const t = db.transaction(store, 'readwrite');
     const s = t.objectStore(store);
     for (const o of objs) s.put(o);
     t.oncomplete = () => res();
     t.onerror = () => rej(t.error);
     t.onabort = () => rej(t.error);
-  }));
+  });
 }
 
 export async function getMeta(key, def) {
