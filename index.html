@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A-Kartei</title>
+<meta name="claude:search" content="Karteikarten-App mit Wiederholungen nach dem Anki-Prinzip, Fehlerheft, Tagesplan und Countdown für die Vorbereitung auf einen naturwissenschaftlichen Eignungstest. Man legt Karten mit Text, Formeln oder abgedeckten Bildern an und bewertet sie beim Lernen mit Nochmal, Schwer, Gut oder Leicht. Dunkles, schlichtes Design mit einem roten Gehirn als Logo.">
+<meta name="description" content="Karteikarten-App für die TMSnat-Vorbereitung">
+<meta name="theme-color" content="#0d0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A-Kartei">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top">
+  <a href="#heute" class="brand"><img src="icons/logo.svg" alt=""><span>A-Kartei</span></a>
+  <span id="syncdot" class="dot" title="Sync"></span>
+  <a id="gear" href="#einstellungen" class="iconbtn" aria-label="Einstellungen"></a>
+</header>
+<main id="view"><p class="loading">A-Kartei lädt …</p></main>
+<nav id="nav" aria-label="Navigation"></nav>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="vendor/katex/mhchem.min.js" defer></script>
+<script src="vendor/supabase.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
