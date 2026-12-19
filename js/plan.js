@@ -1,6 +1,7 @@
 // Tagesplan nach "Masterplan G2 überarbeitet 2.0" (PDF "Tmsnat 2 überarbeitet 20", gültig ab 21.12.2026),
-// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027", dem Widget "Mein Lerntag" (Stand 17.12.2026)
-// und den Seiten "Mein Lerntag in der Bib" und "Meine Tagesübersicht" (Stand 19.12.2026).
+// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027", dem Widget "Mein Lerntag" (Stand 17.12.2026),
+// den Seiten "Mein Lerntag in der Bib" und "Meine Tagesübersicht" (Stand 19.12.2026)
+// und dem PDF "Endplan-TMSnat" (Stand 17.12.2026, bei Abweichungen gelten die neueren Seiten).
 // Wenn sich der Plan ändert, reicht es, diese Datei anzupassen.
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -129,7 +130,7 @@ export function planFor(date, settings = {}) {
   if (wd === 4 && chemieDurch && !endphase) nwInfo = 'Weiter, wo Mittwoch aufgehört hat. Ab 12:55 Karten schreiben';
   if (wd === 1 && chemieDurch && !endphase) { w.nw = 'Chemie wiederholen'; nwInfo = 'Schwache Kapitel wiederholen, E-Learning-Fragen kreuzen. Ab 12:55 Karten schreiben'; }
   if (endphase) {
-    if (wd === 6) { w.nw = 'NW-Teilsimulation'; nwInfo = '40 Fragen in 60 min'; }
+    if (wd === 6) { w.nw = 'NW-Teilsimulation'; nwInfo = '40 Fragen in 60 min, dann 10 min auswerten'; }
     // Bis ca. 20.3. Di und Fr noch Biologie bis zum Buchende, dann Abschlusstests
     else if ((wd === 2 || wd === 5) && k <= '2027-03-20') { w.nw = 'Biologie'; nwInfo = 'Buch zu Ende lesen (bis ca. 20.3.), dann Abschlusstests. Ab 11:45 Karten schreiben'; }
     else w.nw = 'Schwächstes NW-Fach';
@@ -160,7 +161,7 @@ export function planFor(date, settings = {}) {
       B('10:20', '10:30', 'Start-Ritual'),
       B('10:30', '10:36', 'Fakten einprägen', '6 min'),
       B('10:36', '11:26', 'Textverständnis', '50 min'),
-      B('11:26', '11:33', 'Fakten abfragen', '7 min'),
+      B('11:26', '11:33', 'Fakten abfragen', '20 Fragen in 7 min, ohne Hilfe'),
       B('11:33', '11:45', 'Auswerten'),
       B('11:45', '11:55', 'Pause'),
       B('11:55', '13:05', w.nw, nwInfo || 'Ab 12:55 Karten schreiben'),
@@ -171,7 +172,7 @@ export function planFor(date, settings = {}) {
       B('10:20', '10:30', 'Start-Ritual'),
       B('10:30', '10:40', 'Fakten einprägen', '6 min, dann Buch weg und NW aufschlagen'),
       B('10:40', '11:45', w.nw, (nwInfo || 'Störphase, ab 11:35 Karten schreiben')),
-      B('11:45', '11:55', 'Fakten abfragen und auswerten'),
+      B('11:45', '11:55', 'Fakten abfragen und auswerten', '20 Fragen in 7 min, dann verlorene Stationen markieren'),
       B('11:55', '12:05', 'Pause'),
       B('12:05', '13:05', w.ut, utDetail(k)),
       ...ende,
