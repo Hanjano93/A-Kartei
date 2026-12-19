@@ -1,7 +1,6 @@
-// Tagesplan nach "Masterplan G2 überarbeitet 2.0" (PDF "Tmsnat 2 überarbeitet 20", gültig ab 21.12.2026),
-// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027", dem Widget "Mein Lerntag" (Stand 17.12.2026),
-// den Seiten "Mein Lerntag in der Bib" und "Meine Tagesübersicht" (Stand 19.12.2026)
-// und dem PDF "Endplan-TMSnat" (Stand 17.12.2026, bei Abweichungen gelten die neueren Seiten).
+// Tagesplan nach dem PDF "Endplan-TMSnat" (Masterplan G2 optimiert, Stand 19.12.2026, gültig ab 21.12.2026),
+// abgeglichen mit dem Doc "TMSnat Lernplan bis Mai 2027", dem Widget "Mein Lerntag"
+// und den Seiten "Mein Lerntag in der Bib" und "Meine Tagesübersicht" (alle Stand 19.12.2026).
 // Wenn sich der Plan ändert, reicht es, diese Datei anzupassen.
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -61,6 +60,9 @@ export function planFor(date, settings = {}) {
   const res = { key: k, tag: TAGE[wd], titel: '', blocks: [], hinweise: [], training: '' };
 
   for (const [a, b, t] of MEILENSTEINE) if (inRange(k, a, b)) res.hinweise.push(t);
+  // Simulationstag wie Testtag: am Abend davor früh ins Bett, morgens 7:30 aufstehen
+  const morgen = ymd(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12));
+  if (SIMULATIONEN[morgen] && morgen !== '2027-05-01' && morgen < SCHLAF_AB) res.hinweise.push('Morgen ist Simulation: heute spätestens 23 Uhr ins Bett, morgen 7:30 aufstehen.');
   if (k < FERIEN[0]) res.hinweise.push('Der Masterplan G2 überarbeitet 2.0 gilt ab Montag, 21.12.');
   if (k > SCHLAF_AB && k < '2027-05-03') res.hinweise.push('Schlaf: 23 Uhr ins Bett, 7 Uhr aufstehen.');
 
@@ -73,7 +75,8 @@ export function planFor(date, settings = {}) {
     res.titel = 'Simulationstag';
     res.blocks = kurz
       ? [{ von: '', bis: '', was: SIMULATIONEN[k], info: 'Ca. 2,5 bis 3 h aus den Reserve-Sets, zu Hause. Danach Tapering' }]
-      : [{ von: '09:00', bis: '15:00', was: SIMULATIONEN[k], info: 'Zu Hause wie am Testtag. Die Auswertung kommt in den Joker-Block der Folgewoche' }];
+      : [{ von: k > SCHLAF_AB ? '07:00' : '07:30', bis: '', was: 'Aufstehen, frühstücken wie am Testtag', info: 'Am Abend davor spätestens 23 Uhr ins Bett' },
+        { von: '09:00', bis: '15:00', was: SIMULATIONEN[k], info: 'Zu Hause wie am Testtag. Die Auswertung kommt in den Joker-Block der Folgewoche' }];
     res.hinweise.push('Simulationen ersetzen alle Blöcke. Ergebnis unter Statistik notieren.');
     return res;
   }
